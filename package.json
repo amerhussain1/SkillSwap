@@ -1,0 +1,31 @@
+{
+  "name": "skillswap",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SkillSwap — peer-to-peer skill exchange mobile app with AI matching and a separate web admin dashboard.",
+  "engines": {
+    "node": ">=20.19.4"
+  },
+  "scripts": {
+    "shared:build": "npm --prefix packages/shared run build",
+    "shared:test": "npm --prefix packages/shared run test",
+    "mobile:install": "npm --prefix apps/mobile install",
+    "admin:install": "npm --prefix apps/admin install",
+    "install:all": "npm install && npm --prefix packages/shared install && npm --prefix apps/mobile install && npm --prefix apps/admin install && npm run shared:build",
+    "mobile:start": "npm --prefix apps/mobile run start",
+    "mobile:android": "npm --prefix apps/mobile run android",
+    "mobile:test": "npm --prefix apps/mobile run test",
+    "mobile:lint": "npm --prefix apps/mobile run lint",
+    "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
+    "admin:dev": "npm --prefix apps/admin run dev",
+    "admin:build": "npm --prefix apps/admin run build",
+    "admin:lint": "npm --prefix apps/admin run lint",
+    "admin:typecheck": "npm --prefix apps/admin run typecheck",
+    "admin:test": "npm --prefix apps/admin run test",
+    "android:apk": "npm --prefix apps/mobile run android:apk",
+    "typecheck": "npm run shared:build && npm run mobile:typecheck && npm run admin:typecheck",
+    "test": "npm run shared:test && npm run mobile:test",
+    "verify": "npm run typecheck && npm run test && npm run mobile:lint && npm run admin:lint",
+    "secret:scan": "node scripts/secret-scan.mjs"
+  }
+}
