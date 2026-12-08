@@ -45,12 +45,12 @@
 
 ## 3. Admin architecture
 
-- **Next.js 16 App Router**, TypeScript, Tailwind CSS.
+- **Next.js 15.5.29 App Router**, TypeScript, plain CSS (no Tailwind).
 - `@supabase/ssr` browser + server clients; session cookie refresh in middleware.
-- `middleware.ts` redirects unauthenticated users away from `/(dashboard)` routes and non-admins to `/unauthorized`. Middleware uses `supabase.auth.getUser()` (never `getSession` alone) then calls `am_i_admin()` RPC.
-- Server Components fetch data through RLS-enforced queries and read-only admin RPCs (`admin_stats`, `admin_list_users`, `admin_list_requests`, etc.).
-- Mutations are Server Actions calling admin RPCs; each RPC re-verifies `is_admin` and writes `admin_audit_logs`.
-- No service-role key is shipped to or required by the browser. (Optional server-side analytics scripts may use it from a local env only.)
+- `middleware.ts` redirects unauthenticated users to `/login` and signed-in non-admins to `/login?error=not-admin`. Middleware uses `supabase.auth.getUser()` (never `getSession` alone) then calls the `am_i_admin()` RPC.
+- Pages fetch data through the `admin_*` security-definer RPCs from the browser client (each RPC re-verifies admin status server-side); no direct table queries from the browser.
+- Mutations (activate/deactivate) call `admin_set_user_active` from a client component; the RPC re-verifies `is_admin` and writes `admin_audit_logs`.
+- No service-role key is shipped to or required by the browser.
 
 ## 4. Matching pipeline (`recommend-matches` Edge Function)
 
@@ -58,12 +58,12 @@
 2. Load caller profile + teach/learn skills; reject inactive/incomplete callers.
 3. Deterministic pre-filter: candidate profiles that are active, not the caller, share a **complementary** skill relationship (candidate teaches a skill caller wants to learn, or candidate wants to learn a skill caller teaches). Fetch public fields only.
 4. Cap candidate set (e.g. 40) and build a minimal payload: id, display name, short bio, languages, learning mode, skill names + proficiency. **Never** phone, email, or auth secrets.
-5. Rate-limit (count recent `ai_requests` rows; max N/minute) and check fresh `match_cache`.
+5. Rate-limit in memory (max 10 calls/minute per user; per-isolate, lost on cold start — see the function's README). No result cache is implemented, and the `match_cache` / `ai_requests` tables are not used by the function.
 6. Call Gemini (`generateContent`, `responseMimeType=application/json`, response schema) with timeout.
 7. Validate output with Zod: IDs must be a subset of supplied candidates, score 0–100, reason length-capped, no duplicates. Discard invalid entries.
 8. Re-check eligibility/active status server-side; join authoritative public profile data.
 9. On any failure (no key, quota, invalid JSON, timeout) use deterministic fallback scoring (complementarity, category overlap, language match, profile completeness, freshness).
-10. Cache result (TTL), return `{ matches, source: 'ai'|'fallback', generated_at }`.
+10. Return `{ matches, source: 'ai'|'fallback', generated_at }` (no caching).
 
 Fairness: scores include a small deterministic rotation jitter keyed by user+day; ties broken by recency so the same top users do not always dominate.
 

@@ -8,11 +8,11 @@
 | Mobile Jest + RNTL | `npm run mobile:test` |
 | Mobile typecheck / lint | `npm run mobile:typecheck` / `npm run mobile:lint` |
 | Admin typecheck / lint | `npm run admin:typecheck` / `npm run admin:lint` |
-| Admin Playwright | `npm run admin:test` |
+| Admin unit tests (`node --test`) | `npm run admin:test` |
+| Admin build | `npm run admin:build` |
 | Secret scan | `npm run secret:scan` |
 | Android debug build | `npm run android:apk` |
-| SQL/RLS tests (hosted DB) | run `supabase/tests/*.sql` directly against the hosted or a disposable database (no Docker) |
-| RLS scenario script (live DB) | `node scripts/rls-tests.mjs` |
+| SQL/RLS tests (hosted DB) | not present in this repo yet — RLS is enforced by the migrations and the RPC guards; execute checks as plain SQL against the hosted or a disposable database (no Docker) once linked |
 
 ## Coverage matrix
 
@@ -45,25 +45,26 @@
 
 ### AI matching
 - [x] Deterministic client fallback ranking (works without Edge Function).
-- [x] Edge Function: JWT auth, candidate pre-filter, strict Zod validation, ID constraint, timeout, fallback, cache, rate limit.
+- [x] Edge Function: JWT auth, candidate pre-filter, strict validation, ID constraint, timeout, fallback, rate limit. (No result cache is implemented — the `match_cache` table exists in migrations but the function does not use it.)
 - [x] No phone/email/auth secrets in Gemini payload (code review + payload builder).
 - [~] Live Gemini behavior requires deployed function + rotated key (owner approval).
 
 ### Admin
-- [x] Non-admin redirected by middleware (Playwright).
+- [x] Non-admin redirected by middleware (verified by unauthenticated smoke test against `next start`: `/` → 307 to `/login`). Note: there is no Playwright setup in this repo — earlier docs wrongly claimed it.
 - [x] Admin authority via `admin_users` + `is_admin`; no self-grant UI.
 - [x] Admin mutations audited.
 - [x] Deactivation enforced in server checks (request/match/contact/review gates).
 - [~] Admin functional flows require hosted DB + bootstrap admin (owner).
 
-### Delivery
-- [ ] Shared tests pass
-- [ ] Mobile tests pass
-- [ ] Admin typecheck/lint pass
-- [ ] Playwright passes
-- [ ] Android debug build succeeds, APK produced
-- [ ] Secret scan clean
-- [ ] SQL/RLS tests executed against a DB
+### Delivery (verified 2026-12-08, branch `fix/complete-app-2026-12-08`)
+
+- [x] Shared tests pass (12/12)
+- [x] Mobile tests pass (22/22)
+- [x] Admin typecheck/lint pass; admin build passes; admin unit tests pass (5/5)
+- [x] Edge Function tests pass (17/17)
+- [ ] Android debug build succeeds, APK produced — blocked: no Android SDK/Java on this VM
+- [x] Secret scan clean (`npm run secret:scan`)
+- [ ] SQL/RLS tests executed against a DB — blocked until hosted DB is linked
 
 ## Test data & isolation
 

@@ -22,6 +22,15 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+        <!-- Auth deep link: Supabase password-reset / email links return here
+             as skillswap://auth/callback?code=... and the app exchanges the
+             code for a session (see AuthContext.handleAuthUrl). -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="skillswap" android:host="auth" android:pathPrefix="/callback" />
+        </intent-filter>
       </activity>
     </application>
 </manifest>

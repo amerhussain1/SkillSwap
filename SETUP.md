@@ -10,15 +10,18 @@ packages/shared  TypeScript domain types/Zod schemas (compiled to dist)
 supabase/      config, migrations, Edge Functions, seeds, tests
 ```
 
-## 0. Prerequisites (verified environment)
+## 0. Prerequisites
 
-- Node.js ≥ 20.19.4 (tested 20.20.2), npm 10+
+- Node.js ≥ 20.19.4 (tested 20.20.2 originally, 24.22.1 on 2026-12-08), npm 10+
 - Java 17 (JDK) and Android SDK (platform 36, build-tools 36, NDK, platform-tools)
+  — required on the machine that builds/runs Android. **Note: the VM used for
+  the 2026-12-08 build has no Java and no Android SDK**, so `run-android` and
+  the APK build could not be verified there; use a machine with the SDK for those.
 - `ANDROID_HOME` set (e.g. `C:\Users\<you>\AppData\Local\Android\Sdk`)
 - Supabase CLI 3.5+ (`supabase --version`)
 - A reachable hosted Supabase project (`vvfemucrcnixcuflmubo`) — this project
   talks to the managed Postgres directly; **Docker is not required**.
-- An Android emulator/device. AVDs available: `Pixel_7a`, `Medium_Tablet`.
+- An Android emulator/device.
 
 ## 1. Environment file
 
@@ -40,8 +43,9 @@ Fill these values (never commit `.env`):
 | `GEMINI_MODEL` | e.g. `gemini-2.0-flash` |
 
 The mobile app reads the root `.env` via `react-native-dotenv` (path `../../.env`).
-The admin app loads the root `.env` in `next.config.ts` and exposes **only**
-`NEXT_PUBLIC_*` values. For Vercel, set the two `NEXT_PUBLIC_*` vars in the project
+The admin app reads its own `apps/admin/.env.local` (copy from
+`apps/admin/.env.example`) and exposes **only** `NEXT_PUBLIC_*` values — it does
+not read the root `.env`. For Vercel, set the two `NEXT_PUBLIC_*` vars in the project
 settings instead.
 
 > The Gemini key must be set as a Supabase secret — a local `.env` does not deploy to
@@ -222,7 +226,7 @@ npm run mobile:test
 npm run mobile:typecheck
 npm run admin:typecheck
 npm run admin:lint
-npm run admin:test        # Playwright (starts/stops dev server per config)
+npm run admin:test        # node --test unit tests (no Playwright in this repo)
 npm run secret:scan
 ```
 
