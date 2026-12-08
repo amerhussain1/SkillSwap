@@ -1,5 +1,6 @@
 import {
   GoogleSignInCancelledError,
+  GoogleSignInNativeMissingError,
   GoogleSignInNotConfiguredError,
   googleErrorToMessage,
 } from '../googleSignIn';
@@ -32,6 +33,19 @@ describe('googleErrorToMessage', () => {
       code: 'PLAY_SERVICES_NOT_AVAILABLE',
     });
     expect(googleErrorToMessage(error)).toMatch(/Google Play services/);
+  });
+
+  it('explains a missing native module as a rebuild, not a crash', () => {
+    expect(googleErrorToMessage(new GoogleSignInNativeMissingError())).toMatch(
+      /run-android/,
+    );
+    expect(
+      googleErrorToMessage(
+        new Error(
+          "TurboModuleRegistry.getEnforcing(...): 'RNGoogleSignin' could not be found.",
+        ),
+      ),
+    ).toMatch(/not in this app build/);
   });
 
   it('returns null for unrecognised errors so callers fall back', () => {

@@ -4,7 +4,12 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { env } from '../../config/env';
 import { getSupabase } from '../../lib/supabase';
 import { toUserMessage } from '../../lib/errors';
-import { googleErrorToMessage, signInWithGoogle } from '../../lib/googleSignIn';
+import {
+  GoogleSignInNativeMissingError,
+  googleErrorToMessage,
+  signInWithGoogle,
+  signInWithGoogleViaBrowser,
+} from '../../lib/googleSignIn';
 import type { AuthStackParamList } from '../../navigation/types';
 import { Screen } from '../../components/Screen';
 import { AppText } from '../../components/AppText';
@@ -34,6 +39,22 @@ export function WelcomeScreen({ navigation }: Props) {
       if (authError) throw authError;
       // AuthContext picks up the new session and routes to onboarding/main.
     } catch (err) {
+      // The installed APK was built before the native Google module was
+      // linked: fall back to Google in the browser instead of crashing.
+      // AuthContext handles the deep-link return from Supabase.
+      if (err instanceof GoogleSignInNativeMissingError) {
+        try {
+          await signInWithGoogleViaBrowser();
+          return;
+        } catch (fallbackErr) {
+          setError(
+            'The native Google sign-in module is not in this app build yet. Rebuild with npx react-native run-android after npm install. Browser sign-in also failed: ' +
+              (googleErrorToMessage(fallbackErr) ??
+                toUserMessage(fallbackErr)),
+          );
+          return;
+        }
+      }
       setError(googleErrorToMessage(err) ?? toUserMessage(err));
     } finally {
       setGoogleLoading(false);

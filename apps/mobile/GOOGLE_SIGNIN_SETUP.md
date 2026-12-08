@@ -78,12 +78,26 @@ Google Cloud Console → APIs & Services → OAuth consent screen:
 ### 5. Rebuild the app
 
 The Google Sign-In library has native code, so a JS-only reload is not
-enough after install:
+enough after install. If you see
+`TurboModuleRegistry.getEnforcing(...): 'RNGoogleSignin' could not be found`,
+the APK on your phone/emulator was built **before** this library was
+installed. Metro reload cannot add native code — you must rebuild:
 
 ```powershell
 cd apps/mobile
+npm install
+# Uninstall the old app from the phone/emulator first, or the old
+# native binary stays in place.
+cd android
+.\gradlew.bat clean
+cd ..
 npx react-native run-android
 ```
+
+If the native module is still missing after a clean rebuild, the app no
+longer crashes: tapping "Continue with Google" now falls back to Google
+sign-in in the browser (Supabase OAuth, returning via the
+`skillswap://auth/callback` deep link).
 
 ### 6. Test
 
