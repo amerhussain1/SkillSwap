@@ -10,6 +10,7 @@ import { Linking } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import type { Profile } from '@skillswap/shared';
 import { authRedirectUrl } from '../../config/env';
+import { debugLog, describeError } from '../../lib/debugLog';
 import { getSupabase, isSupabaseConfigured } from '../../lib/supabase';
 import { signOutFromGoogle } from '../../lib/googleSignIn';
 import type { AppRoute } from '../../lib/routing';
@@ -42,6 +43,7 @@ async function fetchMyProfile(): Promise<Profile> {
  */
 async function handleAuthUrl(url: string): Promise<void> {
   if (!url.startsWith(authRedirectUrl)) return;
+  debugLog('auth', 'received auth deep link', { url });
   try {
     const client = getSupabase();
     // Parse the query string by hand: the RN URL polyfill types do not
@@ -58,7 +60,9 @@ async function handleAuthUrl(url: string): Promise<void> {
     );
     const code = query.get('code');
     if (code) {
+      debugLog('auth', 'exchanging PKCE code for session…');
       await client.auth.exchangeCodeForSession(code);
+      debugLog('auth', 'PKCE code exchanged OK');
       return;
     }
     const hash = url.split('#')[1];
@@ -74,13 +78,16 @@ async function handleAuthUrl(url: string): Promise<void> {
       const accessToken = params.get('access_token');
       const refreshToken = params.get('refresh_token');
       if (accessToken && refreshToken) {
+        debugLog('auth', 'setting session from URL fragment…');
         await client.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
         });
+        debugLog('auth', 'session set from fragment OK');
       }
     }
-  } catch {
+  } catch (err) {
+    debugLog('auth', 'deep-link auth handling failed:', describeError(err));
     // Ignore: manual sign-in remains available.
   }
 }
@@ -93,19 +100,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadProfile = useCallback(async (activeSession: Session | null) => {
     if (!activeSession) {
+      debugLog('auth', 'no session → auth screen');
       setProfile(null);
       setProfileError(false);
       setStatus('auth');
       return;
     }
+    debugLog('auth', 'session present → loading profile…', {
+      userId: activeSession.user?.id,
+      provider: activeSession.user?.app_metadata?.provider,
+    });
     try {
       const row = await fetchMyProfile();
       setProfile(row);
       setProfileError(false);
       setStatus(row.onboarded ? 'main' : 'onboarding');
-    } catch {
+      debugLog('auth', 'profile loaded → route', {
+        onboarded: row.onboarded,
+        route: row.onboarded ? 'main' : 'onboarding',
+      });
+    } catch (err) {
       // A signed-in user without a readable profile cannot use the app
       // yet; send them to onboarding, which surfaces the real error.
+      debugLog('auth', 'profile load failed → onboarding:', describeError(err));
       setProfile(null);
       setProfileError(true);
       setStatus('onboarding');
@@ -123,14 +140,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .getSession()
       .then(({ data }) => {
         if (!active) return;
+        debugLog('auth', 'restored session on start:', {
+          hasSession: Boolean(data.session),
+        });
         setSession(data.session);
         loadProfile(data.session);
       })
-      .catch(() => {
+      .catch(err => {
+        debugLog('auth', 'getSession failed:', describeError(err));
         if (active) setStatus('auth');
       });
     const { data: listener } = client.auth.onAuthStateChange(
-      (_event, nextSession) => {
+      (event, nextSession) => {
+        debugLog('auth', 'auth state change:', { event, hasSession: Boolean(nextSession) });
         if (!active) return;
         setSession(nextSession);
         loadProfile(nextSession);

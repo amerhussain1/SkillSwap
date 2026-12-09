@@ -90,6 +90,11 @@ npm install
 # native binary stays in place.
 cd android
 .\gradlew.bat clean
+# IMPORTANT: the Gradle autolinking cache is NOT removed by `clean`.
+# If `PackageList.java` still lacks RNGoogleSigninPackage after a clean
+# rebuild, delete the settings-level cache so autolinking re-runs the
+# config command:
+Remove-Item -Recurse -Force android\build\generated\autolinking
 cd ..
 npx react-native run-android
 ```

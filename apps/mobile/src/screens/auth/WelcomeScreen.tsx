@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { env } from '../../config/env';
+import { env, hasSupabaseConfig } from '../../config/env';
+import { debugLog, describeError } from '../../lib/debugLog';
 import { getSupabase } from '../../lib/supabase';
 import { toUserMessage } from '../../lib/errors';
 import {
@@ -30,23 +31,49 @@ export function WelcomeScreen({ navigation }: Props) {
   const handleGoogle = async () => {
     setError(null);
     setGoogleLoading(true);
+    debugLog('auth', 'Google button pressed', {
+      supabaseConfigured: hasSupabaseConfig,
+      supabaseUrl: env.supabaseUrl || '(missing SUPABASE_URL)',
+    });
     try {
       const idToken = await signInWithGoogle();
-      const { error: authError } = await getSupabase().auth.signInWithIdToken({
-        provider: 'google',
-        token: idToken,
+      debugLog('auth', 'native sign-in OK — exchanging ID token with Supabase…');
+      const { data, error: authError } = await getSupabase().auth
+        .signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+        });
+      if (authError) {
+        debugLog('auth', 'Supabase signInWithIdToken failed:', {
+          name: authError.name,
+          message: authError.message,
+          status: (authError as { status?: unknown }).status,
+          code: (authError as { code?: unknown }).code,
+        });
+        throw authError;
+      }
+      debugLog('auth', 'Supabase session created', {
+        hasSession: Boolean(data?.session),
+        hasUser: Boolean(data?.user),
+        userId: data?.user?.id,
       });
-      if (authError) throw authError;
       // AuthContext picks up the new session and routes to onboarding/main.
     } catch (err) {
+      debugLog('auth', 'Google flow failed:', describeError(err));
       // The installed APK was built before the native Google module was
       // linked: fall back to Google in the browser instead of crashing.
       // AuthContext handles the deep-link return from Supabase.
       if (err instanceof GoogleSignInNativeMissingError) {
+        debugLog('auth', 'native module missing — trying browser OAuth fallback…');
         try {
           await signInWithGoogleViaBrowser();
           return;
         } catch (fallbackErr) {
+          debugLog(
+            'auth',
+            'browser OAuth fallback also failed:',
+            describeError(fallbackErr),
+          );
           setError(
             'The native Google sign-in module is not in this app build yet. Rebuild with npx react-native run-android after npm install. Browser sign-in also failed: ' +
               (googleErrorToMessage(fallbackErr) ??
@@ -55,7 +82,15 @@ export function WelcomeScreen({ navigation }: Props) {
           return;
         }
       }
-      setError(googleErrorToMessage(err) ?? toUserMessage(err));
+      const baseMessage = googleErrorToMessage(err) ?? toUserMessage(err);
+      // Dev-only: also show the underlying error on screen so OAuth issues
+      // can be diagnosed without a debugger. Release builds show the
+      // user-friendly message instead.
+      setError(
+        __DEV__ && err instanceof Error
+          ? `${baseMessage}\n[dev] ${describeError(err)}`
+          : baseMessage,
+      );
     } finally {
       setGoogleLoading(false);
     }

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { signInSchema } from '@skillswap/shared';
 import type { z } from 'zod';
+import { debugLog, describeError } from '../../lib/debugLog';
 import { getSupabase } from '../../lib/supabase';
 import { toUserMessage } from '../../lib/errors';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -33,12 +34,26 @@ export function SignInScreen({ navigation }: Props) {
     setError(null);
     setSubmitting(true);
     try {
-      const { error: authError } = await getSupabase().auth.signInWithPassword(
-        values,
-      );
-      if (authError) throw authError;
+      debugLog('signin', 'email sign-in attempt', {
+        email: values.email,
+      });
+      const { data, error: authError } = await getSupabase().auth
+        .signInWithPassword(values);
+      if (authError) {
+        debugLog('signin', 'signInWithPassword failed:', {
+          name: authError.name,
+          message: authError.message,
+          status: (authError as { status?: unknown }).status,
+        });
+        throw authError;
+      }
+      debugLog('signin', 'email sign-in OK', {
+        hasSession: Boolean(data?.session),
+        userId: data?.user?.id,
+      });
       // AuthContext picks up the session and routes onward.
     } catch (err) {
+      debugLog('signin', 'email sign-in flow failed:', describeError(err));
       setError(toUserMessage(err));
     } finally {
       setSubmitting(false);

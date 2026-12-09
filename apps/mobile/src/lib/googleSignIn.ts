@@ -13,6 +13,7 @@
 // OAuth in the browser.
 import { Linking } from 'react-native';
 import { authRedirectUrl, env } from '../config/env';
+import { debugLog, describeError } from './debugLog';
 import { getSupabase } from './supabase';
 
 export class GoogleSignInNotConfiguredError extends Error {
@@ -104,30 +105,53 @@ function loadNativeGoogleSignin(): NativeGoogleSigninModule {
  */
 export async function signInWithGoogle(): Promise<string> {
   if (!env.googleWebClientId) {
+    debugLog('google', 'aborted: GOOGLE_WEB_CLIENT_ID is missing from .env');
     throw new GoogleSignInNotConfiguredError();
   }
 
   const { GoogleSignin, isCancelledResponse } = loadNativeGoogleSignin();
 
   try {
+    debugLog('google', 'configuring with webClientId prefix (not printed)', {
+      clientIdLength: env.googleWebClientId.length,
+      endsWithContextDomain: env.googleWebClientId.endsWith(
+        '.apps.googleusercontent.com',
+      ),
+    });
     GoogleSignin.configure({
       webClientId: env.googleWebClientId,
       offlineAccess: false,
     });
 
+    debugLog('google', 'checking Google Play services availability…');
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    debugLog('google', 'Play services OK — opening account picker…');
 
     const response = await GoogleSignin.signIn();
+    debugLog('google', 'signIn response received', {
+      type: response?.type,
+      hasIdToken: Boolean(response?.data?.idToken),
+    });
     if (isCancelledResponse(response)) {
+      debugLog('google', 'user cancelled the account picker');
       throw new GoogleSignInCancelledError();
     }
 
     const idToken = response.data?.idToken;
     if (!idToken) {
+      debugLog('google', 'response had no idToken', response?.data);
       throw new Error('Google did not return an ID token. Please try again.');
     }
+    // Never log the token itself — first/last few chars only.
+    debugLog('google', 'native sign-in OK', {
+      tokenPreview: `${idToken.slice(0, 10)}…${idToken.slice(-6)}`,
+      tokenLength: idToken.length,
+    });
     return idToken;
   } catch (error) {
+    debugLog('google', 'native sign-in failed:', describeError(error), {
+      code: (error as { code?: unknown })?.code,
+    });
     if (error instanceof GoogleSignInCancelledError) throw error;
     if (isNativeMissingError(error)) {
       throw new GoogleSignInNativeMissingError();
@@ -143,14 +167,23 @@ export async function signInWithGoogle(): Promise<string> {
  * already handles. Requires the Google provider to be enabled in Supabase.
  */
 export async function signInWithGoogleViaBrowser(): Promise<void> {
+  debugLog('google', 'starting browser OAuth fallback', {
+    redirectTo: authRedirectUrl,
+    supabaseUrl: env.supabaseUrl,
+  });
   const { data, error } = await getSupabase().auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: authRedirectUrl, skipBrowserRedirect: false },
   });
-  if (error) throw error;
+  if (error) {
+    debugLog('google', 'browser OAuth failed:', describeError(error));
+    throw error;
+  }
   if (!data?.url) {
+    debugLog('google', 'browser OAuth returned no url');
     throw new Error('Google sign-in did not return a sign-in page.');
   }
+  debugLog('google', 'opening Google OAuth page in browser…');
   await Linking.openURL(data.url);
 }
 
