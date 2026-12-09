@@ -13,11 +13,13 @@ import { Notice } from '../components/Notice';
 import { EmptyState, ErrorState } from '../components/States';
 import { SkeletonList } from '../components/Skeleton';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive, gridItemStyle } from '../theme/responsive';
 
 type Props = MainTabScreenProps<'Home'>;
 
 export function HomeScreen({ navigation }: Props) {
   const { spacing } = useTheme();
+  const { columns } = useResponsive();
   const { profile } = useAuth();
   const recommendations = useRecommendations();
 
@@ -71,17 +73,29 @@ export function HomeScreen({ navigation }: Props) {
               message="Showing skill-based matches. AI recommendations are unavailable right now, so these are ranked by skill overlap, language and learning mode."
             />
           )}
-          {recommendations.data?.matches.map(match => (
-            <MatchCard
-              key={match.candidate_id}
-              match={match}
-              onPress={() =>
-                navigation.navigate('MatchDetail', {
-                  userId: match.candidate_id,
-                })
-              }
-            />
-          ))}
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: spacing.md,
+            }}
+          >
+            {recommendations.data?.matches.map(match => (
+              <View
+                key={match.candidate_id}
+                style={gridItemStyle(columns)}
+              >
+                <MatchCard
+                  match={match}
+                  onPress={() =>
+                    navigation.navigate('MatchDetail', {
+                      userId: match.candidate_id,
+                    })
+                  }
+                />
+              </View>
+            ))}
+          </View>
           <Button
             title="Search all members"
             variant="outline"

@@ -31,8 +31,10 @@ export function Notice({
         flexDirection: 'row',
         gap: spacing.sm,
         backgroundColor: bg,
-        borderRadius: radius.md,
+        borderRadius: radius.lg,
         padding: spacing.md,
+        borderWidth: 1,
+        borderColor: bg,
       }}
     >
       <Icon name={icon} size={18} color={fg} />

@@ -17,7 +17,8 @@ export function Chip({ label, selected = false, onPress, disabled }: ChipProps) 
     <View
       style={{
         paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
+        paddingVertical: spacing.sm + 2,
+        minHeight: 38,
         borderRadius: radius.pill,
         backgroundColor: selected ? colors.primary : colors.surfaceMuted,
         borderWidth: 1,

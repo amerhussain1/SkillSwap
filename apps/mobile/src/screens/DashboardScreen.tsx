@@ -23,11 +23,13 @@ import { StatCard } from '../components/StatCard';
 import { EmptyState, ErrorState } from '../components/States';
 import { SkeletonList } from '../components/Skeleton';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive } from '../theme/responsive';
 
 type Props = MainTabScreenProps<'Dashboard'>;
 
 export function DashboardScreen({ navigation }: Props) {
   const { spacing } = useTheme();
+  const { profileAvatar } = useResponsive();
   const { profile, userId } = useAuth();
   const mySkills = useUserSkills(userId);
   const dashboard = useDashboard(userId);
@@ -66,10 +68,10 @@ export function DashboardScreen({ navigation }: Props) {
             <Avatar
               name={profile?.display_name}
               uri={profile?.avatar_url}
-              size={72}
+              size={profileAvatar}
             />
-            <View style={{ flex: 1, gap: 2 }}>
-              <AppText variant="h2" numberOfLines={1}>
+            <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 2 }}>
+              <AppText variant="h2" numberOfLines={2}>
                 {profile?.display_name ?? 'SkillSwap member'}
               </AppText>
               {profile?.username ? (
@@ -81,7 +83,8 @@ export function DashboardScreen({ navigation }: Props) {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: spacing.sm,
+                  flexWrap: 'wrap',
+                  gap: spacing.xs,
                 }}
               >
                 <RatingStars
@@ -234,7 +237,12 @@ export function DashboardScreen({ navigation }: Props) {
                     alignItems: 'center',
                   }}
                 >
-                  <AppText variant="small" weight="semibold">
+                  <AppText
+                    variant="small"
+                    weight="semibold"
+                    numberOfLines={1}
+                    style={{ flex: 1, flexShrink: 1, minWidth: 0 }}
+                  >
                     {review.reviewer_name ?? 'A member'}
                   </AppText>
                   <AppText variant="caption" tone="muted">

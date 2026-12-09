@@ -6,6 +6,7 @@ import {
   type MatchResult,
 } from '@skillswap/shared';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive } from '../theme/responsive';
 import { AppText } from './AppText';
 import { Avatar } from './Avatar';
 import { Card } from './Card';
@@ -20,6 +21,7 @@ export function MatchCard({
   onPress: () => void;
 }) {
   const { colors, spacing } = useTheme();
+  const { listAvatar } = useResponsive();
   const { profile } = match;
 
   return (
@@ -38,10 +40,10 @@ export function MatchCard({
           <Avatar
             name={profile.display_name}
             uri={profile.avatar_url}
-            size={56}
+            size={listAvatar}
           />
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText variant="h3" numberOfLines={1}>
+          <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 2 }}>
+            <AppText variant="h3" numberOfLines={2}>
               {profile.display_name ?? 'SkillSwap member'}
             </AppText>
             {profile.username ? (
@@ -74,8 +76,10 @@ export function MatchCard({
             style={{
               borderRadius: 999,
               paddingHorizontal: 10,
-              paddingVertical: 4,
+              paddingVertical: 5,
               backgroundColor: colors.primaryMuted,
+              flexShrink: 0,
+              alignSelf: 'flex-start',
             }}
           >
             <AppText variant="small" weight="bold" tone="primary">
@@ -84,7 +88,7 @@ export function MatchCard({
           </View>
         </View>
 
-        <AppText variant="small" tone="secondary">
+        <AppText variant="small" tone="secondary" style={{ lineHeight: 19 }}>
           {match.reason}
         </AppText>
 
@@ -109,7 +113,7 @@ export function MatchCard({
           ))}
         </View>
 
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
           {profile.preferred_language ? (
             <AppText variant="caption" tone="muted">
               {profile.preferred_language}

@@ -31,11 +31,13 @@ import { SkillTag } from '../components/SkillTag';
 import { TextField } from '../components/TextField';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive } from '../theme/responsive';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'MatchDetail'>;
 
 export function MatchDetailScreen({ route, navigation }: Props) {
   const { spacing } = useTheme();
+  const { profileAvatar } = useResponsive();
   const { userId: myId } = useAuth();
   const { userId } = route.params;
   const [message, setMessage] = useState('');
@@ -241,8 +243,8 @@ export function MatchDetailScreen({ route, navigation }: Props) {
             alignItems: 'center',
           }}
         >
-          <Avatar name={displayName} uri={profile.avatar_url} size={72} />
-          <View style={{ flex: 1, gap: 2 }}>
+          <Avatar name={displayName} uri={profile.avatar_url} size={profileAvatar} />
+          <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 2 }}>
             {profile.username ? (
               <AppText variant="small" tone="muted">
                 @{profile.username}
@@ -252,7 +254,8 @@ export function MatchDetailScreen({ route, navigation }: Props) {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: spacing.sm,
+                flexWrap: 'wrap',
+                gap: spacing.xs,
               }}
             >
               <RatingStars

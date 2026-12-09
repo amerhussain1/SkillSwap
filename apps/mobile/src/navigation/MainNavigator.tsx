@@ -1,6 +1,8 @@
 import React from 'react';
+import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon, type IconName } from '../components/Icon';
 import type { MainStackParamList, MainTabParamList } from './types';
@@ -29,20 +31,63 @@ const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
 };
 
 function MainTabs() {
-  const { colors } = useTheme();
+  const { colors, layout, shadow } = useTheme();
+  const insets = useSafeAreaInsets();
   const unread = useUnreadNotifications();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarIcon: ({ color, size }) => (
-          <Icon name={TAB_ICONS[route.name]} size={size} color={color} />
+        tabBarIcon: ({ color, focused }) => (
+          <View
+            style={{
+              minWidth: 52,
+              height: 30,
+              borderRadius: 999,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: focused ? colors.primarySoft : 'transparent',
+              paddingHorizontal: 12,
+            }}
+          >
+            <Icon name={TAB_ICONS[route.name]} size={22} color={color} />
+          </View>
         ),
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarInactiveTintColor: colors.tabBarInactive,
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+          marginTop: 2,
+        },
+        tabBarItemStyle: {
+          paddingTop: 6,
+        },
+        tabBarBadgeStyle: {
+          backgroundColor: colors.danger,
+          color: '#FFFFFF',
+          fontSize: 10,
+          fontWeight: '700',
+          lineHeight: 14,
+          minWidth: 18,
+          height: 18,
+          borderRadius: 9,
+          paddingHorizontal: 4,
+        },
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.tabBar,
+          borderTopWidth: 1,
           borderTopColor: colors.border,
+          // 64dp bar + the device safe-area inset, so labels are never
+          // clipped by the gesture bar on any phone or tablet.
+          height: layout.tabBarHeight + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 6),
+          paddingTop: 4,
+          shadowColor: shadow.tabBar.shadowColor,
+          shadowOffset: shadow.tabBar.shadowOffset,
+          shadowOpacity: shadow.tabBar.shadowOpacity,
+          shadowRadius: shadow.tabBar.shadowRadius,
+          elevation: shadow.tabBar.elevation,
         },
       })}
     >

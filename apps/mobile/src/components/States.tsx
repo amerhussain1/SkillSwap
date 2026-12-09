@@ -47,19 +47,24 @@ export function EmptyState({
         paddingVertical: spacing.xxxl,
         paddingHorizontal: spacing.lg,
         gap: spacing.md,
+        width: '100%',
+        maxWidth: 420,
+        alignSelf: 'center',
+        flex: 1,
+        minHeight: 260,
       }}
     >
       <View
         style={{
-          width: 64,
-          height: 64,
+          width: 72,
+          height: 72,
           borderRadius: radius.pill,
-          backgroundColor: colors.surfaceMuted,
+          backgroundColor: colors.primarySoft,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Icon name={icon} size={28} color={colors.textMuted} />
+        <Icon name={icon} size={30} color={colors.primary} />
       </View>
       <AppText variant="h3" center>
         {title}
@@ -94,12 +99,17 @@ export function ErrorState({
         paddingVertical: spacing.xxxl,
         paddingHorizontal: spacing.lg,
         gap: spacing.md,
+        width: '100%',
+        maxWidth: 420,
+        alignSelf: 'center',
+        flex: 1,
+        minHeight: 260,
       }}
     >
       <View
         style={{
-          width: 64,
-          height: 64,
+          width: 72,
+          height: 72,
           borderRadius: radius.pill,
           backgroundColor: colors.dangerMuted,
           alignItems: 'center',

@@ -34,11 +34,13 @@ import { TextField } from '../components/TextField';
 import { EmptyState, ErrorState } from '../components/States';
 import { SkeletonList } from '../components/Skeleton';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive, gridItemStyle } from '../theme/responsive';
 
 type Props = MainTabScreenProps<'Search'>;
 
 export function SearchScreen({ navigation }: Props) {
   const { spacing } = useTheme();
+  const { columns, listAvatar } = useResponsive();
   const { userId } = useAuth();
   const [filters, setFilters] = useState<SearchFilters>(emptyFilters);
   const [showFilters, setShowFilters] = useState(false);
@@ -173,7 +175,18 @@ export function SearchScreen({ navigation }: Props) {
               results.data?.length === 1 ? '' : 's'
             } found. Phone numbers are never shown here — only after an accepted connection.`}
           />
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: spacing.md,
+            }}
+          >
           {results.data?.map(person => (
+            <View
+              key={`wrap-${person.id}`}
+              style={gridItemStyle(columns)}
+            >
             <Card
               key={person.id}
               onPress={() =>
@@ -194,10 +207,10 @@ export function SearchScreen({ navigation }: Props) {
                   <Avatar
                     name={person.display_name}
                     uri={person.avatar_url}
-                    size={48}
+                    size={listAvatar}
                   />
-                  <View style={{ flex: 1 }}>
-                    <AppText variant="h3" numberOfLines={1}>
+                  <View style={{ flex: 1, flexShrink: 1, minWidth: 0 }}>
+                    <AppText variant="h3" numberOfLines={2}>
                       {person.display_name ?? 'SkillSwap member'}
                     </AppText>
                     {person.username ? (
@@ -258,7 +271,9 @@ export function SearchScreen({ navigation }: Props) {
                 </View>
               </View>
             </Card>
+            </View>
           ))}
+          </View>
         </View>
       )}
     </Screen>

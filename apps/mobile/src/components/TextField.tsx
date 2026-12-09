@@ -67,9 +67,10 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           {
             backgroundColor: colors.inputBackground,
             borderColor,
-            borderRadius: radius.md,
+            borderRadius: radius.lg,
             paddingHorizontal: spacing.md,
-            minHeight: multiline ? 104 : 48,
+            borderWidth: focused ? 2 : 1.5,
+            minHeight: multiline ? 104 : 52,
             alignItems: multiline ? 'flex-start' : 'center',
             paddingVertical: multiline ? spacing.md : 0,
           },

@@ -26,8 +26,9 @@ export function Avatar({ name, uri, size = 48, ring = false }: AvatarProps) {
         backgroundColor: colors.primaryMuted,
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: ring ? 2 : 0,
-        borderColor: colors.primary,
+        flexShrink: 0,
+        borderWidth: 2,
+        borderColor: ring ? colors.primary : colors.primarySoft,
       }}
     >
       {uri ? (

@@ -1,3 +1,8 @@
+// Design tokens for SkillSwap — single source of truth for the whole app.
+// The teal/mint identity is kept; these values just make it consistent.
+// Screens and components should use these (via useTheme) instead of
+// hard-coded colours, sizes or magic numbers.
+
 export const spacing = {
   xxs: 2,
   xs: 4,
@@ -37,22 +42,39 @@ export const fontWeight = {
   bold: '700',
 } as const;
 
+/** Layout constants shared by Screen, the tab bar and grids. */
+export const layout = {
+  /** Max content width on tablets / wide screens — content is centred. */
+  contentMaxWidth: 640,
+  /** Width (dp) at which the app switches to the tablet layout. */
+  tabletBreakpoint: 700,
+  /** Width (dp) below which phones get the compact treatment. */
+  smallPhoneBreakpoint: 360,
+  /** Height of the bottom tab bar, excluding the device safe-area inset. */
+  tabBarHeight: 64,
+  /** Extra clearance so the last item on a tab screen never hides
+   *  behind the tab bar (tab bar height + breathing room). */
+  tabBarClearance: 96,
+} as const;
+
 const light = {
-  background: '#F6F8FB',
+  background: '#F4F7F8',
   backgroundElevated: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceMuted: '#EEF2F7',
+  surfaceMuted: '#EAF0F2',
   text: '#0F172A',
-  textSecondary: '#475569',
+  textSecondary: '#3F4C63',
   textMuted: '#64748B',
   textInverse: '#F8FAFC',
   border: '#E2E8F0',
   borderStrong: '#CBD5E1',
   primary: '#0F766E',
+  primaryDeep: '#0B5E57',
   primaryPressed: '#115E59',
   primaryMuted: '#CCFBF1',
+  primarySoft: '#E6F7F4',
   primaryText: '#FFFFFF',
-  accent: '#D97706',
+  accent: '#B45309',
   accentMuted: '#FEF3C7',
   danger: '#B91C1C',
   dangerMuted: '#FEE2E2',
@@ -80,8 +102,10 @@ const dark = {
   border: '#22314D',
   borderStrong: '#33466A',
   primary: '#2DD4BF',
+  primaryDeep: '#5EEAD4',
   primaryPressed: '#5EEAD4',
   primaryMuted: '#0F3D3A',
+  primarySoft: '#0C2B29',
   primaryText: '#04211F',
   accent: '#FBBF24',
   accentMuted: '#3D2E0A',
@@ -106,9 +130,9 @@ export type ColorSchemeName = keyof typeof palettes;
 export const shadow = {
   card: {
     shadowColor: light.shadow,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
     elevation: 2,
   },
   floating: {
@@ -117,5 +141,19 @@ export const shadow = {
     shadowOpacity: 0.12,
     shadowRadius: 24,
     elevation: 6,
+  },
+  button: {
+    shadowColor: light.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  tabBar: {
+    shadowColor: light.shadow,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 8,
   },
 } as const;

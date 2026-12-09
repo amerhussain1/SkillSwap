@@ -52,8 +52,9 @@ export function Badge({ status, label }: { status: BadgeStatus; label?: string }
         backgroundColor: bg,
         borderRadius: radius.pill,
         paddingHorizontal: spacing.sm + 2,
-        paddingVertical: 3,
+        paddingVertical: 5,
         alignSelf: 'flex-start',
+        flexShrink: 0,
       }}
     >
       <AppText variant="caption" weight="semibold" style={{ color: fg }}>

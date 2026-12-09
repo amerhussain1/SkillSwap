@@ -6,8 +6,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
+import { useResponsive } from '../theme/responsive';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -20,6 +21,13 @@ interface ScreenProps {
   bottomInset?: boolean;
 }
 
+/**
+ * App screen shell. Handles the three things every screen needs:
+ * - responsive horizontal padding (centred max-width column on tablets),
+ * - enough bottom padding that the last row/button is never hidden
+ *   behind the bottom tab bar (tab screens) or the gesture bar,
+ * - safe-area edges.
+ */
 export function Screen({
   children,
   scroll = true,
@@ -30,12 +38,22 @@ export function Screen({
   style,
   bottomInset = false,
 }: ScreenProps) {
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, layout } = useTheme();
+  const { horizontalPadding } = useResponsive();
+  const insets = useSafeAreaInsets();
   const edges: Array<'top' | 'bottom' | 'left' | 'right'> = bottomInset
     ? ['top', 'bottom', 'left', 'right']
     : ['top', 'left', 'right'];
 
-  const padding = padded ? { padding: spacing.lg } : undefined;
+  const padding = padded
+    ? {
+        paddingHorizontal: horizontalPadding,
+        paddingTop: spacing.lg,
+        // Tab bar clearance + device bottom inset: the bottom tab bar is
+        // 64dp tall, so 96dp of clearance keeps every button reachable.
+        paddingBottom: insets.bottom + layout.tabBarClearance,
+      }
+    : { paddingBottom: insets.bottom + layout.tabBarClearance };
 
   return (
     <SafeAreaView style={[{ flex: 1, backgroundColor: colors.background }, style]} edges={edges}>

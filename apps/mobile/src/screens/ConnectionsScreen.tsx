@@ -10,6 +10,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { AppText } from '../components/AppText';
 import { Avatar } from '../components/Avatar';
 import { Badge } from '../components/Badge';
+import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { EmptyState, ErrorState } from '../components/States';
 import { SkeletonList } from '../components/Skeleton';
@@ -73,9 +74,9 @@ export function ConnectionsScreen({ navigation }: Props) {
                     alignItems: 'center',
                   }}
                 >
-                  <Avatar name={name} uri={other?.avatar_url} size={52} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <AppText variant="h3" numberOfLines={1}>
+                  <Avatar name={name} uri={other?.avatar_url} size={48} />
+                  <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 2 }}>
+                    <AppText variant="h3" numberOfLines={2}>
                       {name}
                     </AppText>
                     {other?.username ? (
@@ -100,6 +101,13 @@ export function ConnectionsScreen({ navigation }: Props) {
             Tap a connection to see contact details, confirm completion and
             leave a review.
           </AppText>
+          <Button
+            title="Find more people to connect with"
+            variant="outline"
+            leftIcon="search"
+            onPress={() => navigation.navigate('Search')}
+            fullWidth
+          />
         </View>
       )}
     </Screen>

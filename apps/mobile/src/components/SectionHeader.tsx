@@ -25,8 +25,8 @@ export function SectionHeader({
         gap: spacing.md,
       }}
     >
-      <View style={{ flex: 1 }}>
-        <AppText variant="h3">{title}</AppText>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <AppText variant="h3" numberOfLines={2}>{title}</AppText>
         {subtitle ? (
           <AppText variant="caption" tone="muted" style={{ marginTop: 2 }}>
             {subtitle}
@@ -37,7 +37,8 @@ export function SectionHeader({
         <Pressable
           onPress={onAction}
           accessibilityRole="button"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}
+          hitSlop={8}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 0 }}
         >
           <AppText variant="small" tone="primary" weight="semibold">
             {actionLabel}

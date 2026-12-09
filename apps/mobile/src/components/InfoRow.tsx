@@ -21,18 +21,18 @@ export function InfoRow({
           width: 34,
           height: 34,
           borderRadius: radius.sm,
-          backgroundColor: colors.surfaceMuted,
+          backgroundColor: colors.primarySoft,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Icon name={icon} size={16} color={colors.textSecondary} />
+        <Icon name={icon} size={16} color={colors.primary} />
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <AppText variant="caption" tone="muted">
           {label}
         </AppText>
-        <AppText variant="body" weight="medium">
+        <AppText variant="body" weight="medium" numberOfLines={2}>
           {value}
         </AppText>
       </View>

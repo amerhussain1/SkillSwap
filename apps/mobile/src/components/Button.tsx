@@ -38,10 +38,10 @@ export function Button({
   style,
   ...rest
 }: ButtonProps) {
-  const { colors, radius, spacing, fontSize, fontWeight } = useTheme();
+  const { colors, radius, spacing, fontSize, fontWeight, shadow } = useTheme();
   const isDisabled = disabled || loading;
 
-  const heights: Record<Size, number> = { sm: 38, md: 48, lg: 54 };
+  const heights: Record<Size, number> = { sm: 40, md: 50, lg: 56 };
   const paddings: Record<Size, number> = { sm: spacing.md, md: spacing.lg, lg: spacing.xl };
   const textSizes: Record<Size, number> = {
     sm: fontSize.small,
@@ -81,12 +81,13 @@ export function Button({
         {
           minHeight: heights[size],
           paddingHorizontal: paddings[size],
-          borderRadius: radius.md,
+          borderRadius: radius.lg,
           backgroundColor: backgrounds[variant],
           opacity: isDisabled ? 0.55 : pressed ? 0.85 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
         },
         border,
+        variant === 'primary' ? shadow.button : {},
         style,
       ]}
       {...rest}

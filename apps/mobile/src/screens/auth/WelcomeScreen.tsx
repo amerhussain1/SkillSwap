@@ -22,7 +22,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 export function WelcomeScreen({ navigation }: Props) {
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +100,18 @@ export function WelcomeScreen({ navigation }: Props) {
     <Screen>
       <View style={{ flex: 1, justifyContent: 'center', gap: spacing.xl }}>
         <View style={{ alignItems: 'center', gap: spacing.md }}>
-          <Icon name="logo" size={72} color={colors.primary} />
+          <View
+            style={{
+              width: 96,
+              height: 96,
+              borderRadius: radius.xl,
+              backgroundColor: colors.primarySoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="logo" size={56} color={colors.primary} />
+          </View>
           <AppText variant="display" center>
             SkillSwap
           </AppText>

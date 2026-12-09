@@ -100,6 +100,9 @@ export function OptionPicker<T extends string>({
               borderTopRightRadius: radius.xl,
               paddingBottom: insets.bottom + spacing.md,
               maxHeight: '70%',
+              width: '100%',
+              maxWidth: 640,
+              alignSelf: 'center',
             }}
             onPress={(event) => event.stopPropagation()}
           >

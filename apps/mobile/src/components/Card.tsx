@@ -24,7 +24,8 @@ export function Card({ children, onPress, style, padded = true, accessibilityLab
     {
       backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: radius.lg,
+      borderRadius: radius.xl,
+      overflow: 'hidden',
       padding: padded ? spacing.lg : 0,
       shadowColor: shadow.card.shadowColor,
       shadowOffset: shadow.card.shadowOffset,

@@ -56,8 +56,8 @@ function RequestCard({
           }}
         >
           <Avatar name={name} uri={other?.avatar_url} size={48} />
-          <View style={{ flex: 1 }}>
-            <AppText variant="h3" numberOfLines={1}>
+          <View style={{ flex: 1, flexShrink: 1, minWidth: 0 }}>
+            <AppText variant="h3" numberOfLines={2}>
               {name}
             </AppText>
             {other?.username ? (

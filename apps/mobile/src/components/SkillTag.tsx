@@ -25,7 +25,7 @@ export function SkillTag({ name, type, proficiency }: SkillTagProps) {
         backgroundColor: bg,
         borderRadius: radius.pill,
         paddingHorizontal: spacing.sm + 2,
-        paddingVertical: 4,
+        paddingVertical: 6,
       }}
     >
       <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />

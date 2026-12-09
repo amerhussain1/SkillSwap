@@ -15,6 +15,7 @@ import {
   fontSize,
   fontWeight,
   shadow,
+  layout,
   type ThemeColors,
 } from './tokens';
 
@@ -30,6 +31,7 @@ interface ThemeContextValue {
   fontSize: typeof fontSize;
   fontWeight: typeof fontWeight;
   shadow: typeof shadow;
+  layout: typeof layout;
   setMode: (mode: ThemeMode) => void;
 }
 
@@ -73,6 +75,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       fontSize,
       fontWeight,
       shadow,
+      layout,
       setMode,
     }),
     [mode, scheme, setMode],

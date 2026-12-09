@@ -15,7 +15,7 @@ export function StatCard({
   icon: IconName;
   tone?: 'primary' | 'accent' | 'success';
 }) {
-  const { colors, radius, spacing } = useTheme();
+  const { colors, radius, spacing, shadow } = useTheme();
   const toneColor = {
     primary: colors.primary,
     accent: colors.accent,
@@ -35,9 +35,14 @@ export function StatCard({
         backgroundColor: colors.surface,
         borderWidth: 1,
         borderColor: colors.border,
-        borderRadius: radius.lg,
+        borderRadius: radius.xl,
         padding: spacing.lg,
         gap: spacing.sm,
+        shadowColor: shadow.card.shadowColor,
+        shadowOffset: shadow.card.shadowOffset,
+        shadowOpacity: shadow.card.shadowOpacity,
+        shadowRadius: shadow.card.shadowRadius,
+        elevation: shadow.card.elevation,
       }}
     >
       <View
@@ -53,7 +58,7 @@ export function StatCard({
         <Icon name={icon} size={18} color={toneColor} />
       </View>
       <AppText variant="h2">{value}</AppText>
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="muted" numberOfLines={2}>
         {label}
       </AppText>
     </View>
