@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '../features/auth/AuthContext';
 import type { MainStackParamList } from '../navigation/types';
@@ -12,6 +12,10 @@ import { InfoRow } from '../components/InfoRow';
 import { Notice } from '../components/Notice';
 import { OptionPicker } from '../components/OptionPicker';
 import { SectionHeader } from '../components/SectionHeader';
+import {
+  describeDeleteAccountError,
+  useDeleteAccount,
+} from '../lib/account';
 import { useTheme, type ThemeMode } from '../theme/ThemeProvider';
 
 type Props = NativeStackScreenProps<MainStackParamList, 'Settings'>;
@@ -29,6 +33,8 @@ export function SettingsScreen({ navigation }: Props) {
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const deleteAccount = useDeleteAccount(signOut);
+
   const handleSignOut = async () => {
     setError(null);
     setSigningOut(true);
@@ -39,6 +45,28 @@ export function SettingsScreen({ navigation }: Props) {
     } finally {
       setSigningOut(false);
     }
+  };
+
+  const handleDeleteAccount = () => {
+    setError(null);
+    Alert.alert(
+      'Delete account?',
+      'This permanently deletes your account, profile, skills, connections, requests and history. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete permanently',
+          style: 'destructive',
+          onPress: () => {
+            deleteAccount.mutate(undefined, {
+              onError: err => {
+                setError(describeDeleteAccountError(err));
+              },
+            });
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -63,10 +91,18 @@ export function SettingsScreen({ navigation }: Props) {
                 <InfoRow icon="mail" label="Signed in as" value={email} />
               ) : null}
               <AppText variant="caption" tone="muted">
-                Account deletion is not available in the app yet. To delete your
-                account, contact the SkillSwap admin — your data is removed from
-                the admin dashboard.
+                Deleting your account permanently removes your profile, skills,
+                requests, connections and history. People you were connected
+                with see the connection disappear automatically.
               </AppText>
+              <Button
+                title="Delete account"
+                variant="danger"
+                leftIcon="trash"
+                onPress={handleDeleteAccount}
+                loading={deleteAccount.isPending}
+                fullWidth
+              />
             </View>
           </Card>
         </View>
